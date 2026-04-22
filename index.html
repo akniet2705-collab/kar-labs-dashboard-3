@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Контроль Расходов Айдар</title>
+<title>Контроль Расходов Компания 3</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -328,7 +328,7 @@ body.view-mode .edit-only { display:none !important; }
 <div id="loginOverlay">
   <div class="login-box">
     <div class="login-logo">📊</div>
-    <h2>Контроль Расходов Айдар</h2>
+    <h2>Контроль Расходов Компания 3</h2>
     <p>Введите пароль для входа</p>
     <input type="password" id="loginPass" placeholder="Пароль"
       onkeydown="if(event.key==='Enter') doLogin()">
@@ -345,7 +345,7 @@ body.view-mode .edit-only { display:none !important; }
 <!-- ═══ HEADER ═══════════════════════════════════════════════════════ -->
 <div class="page-header">
   <div>
-    <div class="logo">📊 Контроль Расходов Айдар</div>
+    <div class="logo">📊 Контроль Расходов Компания 3</div>
     <div class="subtitle">Валюта: Кыргызский сом (KGS) · Учёт · Контроль · Анализ</div>
   </div>
   <div class="hdr-btns">
@@ -794,8 +794,8 @@ function checkSession(){
 // ════════════════════════════════════════════════════════════════════
 //  GOOGLE SHEETS CONFIG
 // ════════════════════════════════════════════════════════════════════
-const SPREADSHEET_ID = "1izDinymSmR6IPWqSaXsu_WJEhfy0gvG-Eo3EAmVjxeQ";
-const SCRIPT_URL     = "https://script.google.com/macros/s/AKfycbwNbMmTzYvQT6gLP2zQlVeQoR50TaHxK5MKvIXp4YEctfExAmlIAcSmDr2Y3YmAxQoZ3g/exec";
+const SPREADSHEET_ID = "ВСТАВЬТЕ_ID_ТАБЛИЦЫ_КОМПАНИИ_3";
+const SCRIPT_URL     = "https://script.google.com/macros/s/ВСТАВЬТЕ_URL_СКРИПТА_КОМПАНИИ_3/exec";
 const AVAILABLE_YEARS = [2026, 2027];
 let currentYear = 2026;
 
@@ -1060,7 +1060,7 @@ const DEFAULT_COLORS = ["#4EA72A","#2471a3","#e67e22","#8e44ad","#c0392b","#16a0
 
 // Загружаем справочник блоков из localStorage (или исходные данные)
 function loadRefBlocks(){
-  const saved = localStorage.getItem("ref_blocks_c2_2026");
+  const saved = localStorage.getItem("ref_blocks_c3_2026");
   if(saved) return JSON.parse(saved);
   // Первый запуск — берём из INITIAL_DATA
   return INITIAL_DATA.map((b,i)=>({
@@ -1070,7 +1070,7 @@ function loadRefBlocks(){
   }));
 }
 function saveRefBlocks(){
-  localStorage.setItem("ref_blocks_c2_2026", JSON.stringify(refBlocks));
+  localStorage.setItem("ref_blocks_c3_2026", JSON.stringify(refBlocks));
   postToSheets({ action: "updateRef", data: JSON.stringify(refBlocks) });
 }
 
@@ -1115,12 +1115,12 @@ const INITIAL_DATA = [
 
 let refBlocks = loadRefBlocks(); // ← после INITIAL_DATA, теперь порядок правильный
 
-let extras = JSON.parse(localStorage.getItem("budget_extras_c2_2026")||"[]");
-function saveExtras(){ localStorage.setItem("budget_extras_c2_2026",JSON.stringify(extras)); }
+let extras = JSON.parse(localStorage.getItem("budget_extras_c3_2026")||"[]");
+function saveExtras(){ localStorage.setItem("budget_extras_c3_2026",JSON.stringify(extras)); }
 
 // ── ДОХОДЫ ──────────────────────────────────────────────────────────
-let incomes = JSON.parse(localStorage.getItem("budget_incomes_c2_2026")||"[]");
-function saveIncomes(){ localStorage.setItem("budget_incomes_c2_2026", JSON.stringify(incomes)); }
+let incomes = JSON.parse(localStorage.getItem("budget_incomes_c3_2026")||"[]");
+function saveIncomes(){ localStorage.setItem("budget_incomes_c3_2026", JSON.stringify(incomes)); }
 
 const INCOME_CATEGORIES = [
   "Продажи / Выручка","Услуги","Аренда","Инвестиции","Субсидии / Гранты","Прочее"
@@ -1135,16 +1135,16 @@ const INCOME_CAT_COLORS = {
 };
 
 // Скрытые базовые строки: Set ключей "Блок::Направление::m1"
-let hiddenBase = new Set(JSON.parse(localStorage.getItem("hidden_base_c2_2026")||"[]"));
-function saveHiddenBase(){ localStorage.setItem("hidden_base_c2_2026",JSON.stringify([...hiddenBase])); }
+let hiddenBase = new Set(JSON.parse(localStorage.getItem("hidden_base_c3_2026")||"[]"));
+function saveHiddenBase(){ localStorage.setItem("hidden_base_c3_2026",JSON.stringify([...hiddenBase])); }
 function hideBaseRow(key){ hiddenBase.add(key); saveHiddenBase(); syncAll(); }
 function restoreBase(){ hiddenBase.clear(); saveHiddenBase(); syncAll(); }
 
 // Бюджеты по кварталам и годам: ключ = "год::квартал::Блок::Направление"
-let quarterlyBudgets = JSON.parse(localStorage.getItem("quarterly_budgets_c2")||"{}");
+let quarterlyBudgets = JSON.parse(localStorage.getItem("quarterly_budgets_c3")||"{}");
 // Сбрасываем старый формат (budget_custom_2026) — у него не было кварталов
 if(localStorage.getItem("budget_custom_2026")){ localStorage.removeItem("budget_custom_2026"); }
-function saveCustomBudgets(){ localStorage.setItem("quarterly_budgets_c2",JSON.stringify(quarterlyBudgets)); }
+function saveCustomBudgets(){ localStorage.setItem("quarterly_budgets_c3",JSON.stringify(quarterlyBudgets)); }
 function _currentQ(){ return document.getElementById("selQuarter")?.value || "Q1"; }
 function getBudget(block,name){
   const key = `${currentYear}::${_currentQ()}::${block}::${name}`;
