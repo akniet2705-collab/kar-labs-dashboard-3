@@ -1020,6 +1020,12 @@ async function loadFromGoogleSheets(year){
   } catch(e){
     console.warn("⚠ Не удалось загрузить Google Sheets:", e.message);
     // fallback: keep existing data
+    // Если Справочник пуст, но в localStorage есть реальные данные — авто-синхронизируем в Sheets
+    if(e.message === "Справочник пуст" && refBlocks && refBlocks.length > 0){
+      postToSheets({ action: "updateRef", data: JSON.stringify(refBlocks) });
+      console.log("📤 Авто-синхронизация: Справочник загружен из localStorage в Google Sheets");
+      showToast("Справочник синхронизирован в облако ✓", "info", 3000);
+    }
   } finally {
     document.getElementById("gsLoading").style.display = "none";
   }
