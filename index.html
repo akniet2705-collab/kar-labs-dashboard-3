@@ -346,7 +346,7 @@ body.view-mode .edit-only { display:none !important; }
 <div class="page-header">
   <div>
     <div class="logo">📊 Расходы Ташкент</div>
-    <div class="subtitle">Валюта: Кыргызский сом (KGS) · Учёт · Контроль · Анализ</div>
+    <div class="subtitle">Валюта: Узбекский сум (UZS) · Учёт · Контроль · Анализ</div>
   </div>
   <div class="hdr-btns">
     <select id="yearSelect" onchange="switchYear(this.value)" style="background:#375623;color:#fff;border:1px solid #4EA72A;border-radius:5px;padding:5px 10px;font-weight:bold;cursor:pointer;font-size:13px;">
@@ -458,7 +458,7 @@ body.view-mode .edit-only { display:none !important; }
             <input type="text" id="fDesc" placeholder="Необязательно" style="min-width:200px;">
           </div>
           <div class="form-group">
-            <label>Сумма (сом)</label>
+            <label>Сумма (сум)</label>
             <input type="number" id="fAmount" placeholder="0" min="0" oninput="previewRate()">
           </div>
           <div class="form-group">
@@ -627,7 +627,7 @@ body.view-mode .edit-only { display:none !important; }
     <div class="net-profit-card" id="netProfitBanner">
       <div>
         <div class="npc-label">💹 Чистая прибыль (Доходы − Расходы)</div>
-        <div class="npc-value" id="netProfitValue">0 сом</div>
+        <div class="npc-value" id="netProfitValue">0 сум</div>
         <div class="npc-sub" id="netProfitSub">Загрузка данных...</div>
       </div>
       <div class="npc-icon" id="netProfitIcon">📈</div>
@@ -666,7 +666,7 @@ body.view-mode .edit-only { display:none !important; }
             <input type="date" id="iDate">
           </div>
           <div class="form-group">
-            <label>Сумма (сом)</label>
+            <label>Сумма (сум)</label>
             <input type="number" id="iAmount" placeholder="0" min="0" step="100"
               oninput="previewIncomeRate()">
           </div>
@@ -699,7 +699,7 @@ body.view-mode .edit-only { display:none !important; }
               <th>Дата</th>
               <th>Категория</th>
               <th>Описание</th>
-              <th style="text-align:right">Сумма (сом)</th>
+              <th style="text-align:right">Сумма (сум)</th>
               <th style="text-align:right">USD</th>
               <th style="text-align:center">Доля</th>
               <th class="edit-only"></th>
@@ -1193,18 +1193,18 @@ function saveBudgetCell(inp, block, name){
   syncAll();
 }
 
-// ── Кэш курсов KGS→USD (дата → курс) ───────────────────────────────
+// ── Кэш курсов UZS→USD (дата → курс) ───────────────────────────────
 const rateCache = {};
 
 async function fetchRate(date){
   const cacheKey = date || "latest";
   if(rateCache[cacheKey]) return rateCache[cacheKey];
   try{
-    // API с историческими курсами, поддерживает KGS
+    // API с историческими курсами, поддерживает UZS
     const tag = date || "latest";
     const urls = [
-      `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${tag}/v1/currencies/kgs.json`,
-      `https://latest.currency-api.pages.dev/v1/currencies/kgs.json`,
+      `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${tag}/v1/currencies/uzs.json`,
+      `https://latest.currency-api.pages.dev/v1/currencies/uzs.json`,
     ];
     let j = null;
     for(const url of urls){
@@ -1213,8 +1213,8 @@ async function fetchRate(date){
         if(r.ok){ j = await r.json(); break; }
       }catch(e){}
     }
-    if(!j || !j.kgs?.usd) return null;
-    const result = { rate: j.kgs.usd, actualDate: j.date };
+    if(!j || !j.uzs?.usd) return null;
+    const result = { rate: j.uzs.usd, actualDate: j.date };
     rateCache[cacheKey] = result;
     return result;
   } catch(e){ return null; }
@@ -1231,7 +1231,7 @@ async function previewRate(){
   if(!res){ preview.textContent="—"; hint.textContent="⚠ нет данных о курсе"; return; }
   const usd = (amount * res.rate).toFixed(2);
   preview.textContent=`$ ${parseFloat(usd).toLocaleString("ru-RU")}`;
-  hint.textContent=`Курс на ${res.actualDate}: 1 $ = ${Math.round(1/res.rate).toLocaleString("ru-RU")} сом`;
+  hint.textContent=`Курс на ${res.actualDate}: 1 $ = ${Math.round(1/res.rate).toLocaleString("ru-RU")} сум`;
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -1303,26 +1303,26 @@ function renderCards(data){
   document.getElementById("cards").innerHTML=`
     <div class="card purple">
       <div class="card-label">💹 Доходы (всего)</div>
-      <div class="card-value">${fmtN(totalIncome)} сом</div>
+      <div class="card-value">${fmtN(totalIncome)} сум</div>
       ${totalIncUsd>0?`<div class="card-sub">≈ $${totalIncUsd.toLocaleString("ru-RU",{maximumFractionDigits:0})} · ${incCount} ${incCount===1?"запись":incCount<5?"записи":"записей"}</div>`:''}
     </div>
     <div class="card ${netProfit>=0?'':'red'}">
       <div class="card-label">📈 Чистая прибыль</div>
-      <div class="card-value ${netProfit>=0?'profit-positive':'profit-negative'}">${netProfit>=0?'+':''}${fmtN(netProfit)} сом</div>
+      <div class="card-value ${netProfit>=0?'profit-positive':'profit-negative'}">${netProfit>=0?'+':''}${fmtN(netProfit)} сум</div>
       <div class="card-sub">${netProfit>=0?'Прибыль 🟢':'Убыток 🔴'}${totalNetUsd!==0?` · ≈ ${totalNetUsd>=0?'+':''}$${Math.abs(totalNetUsd).toLocaleString("ru-RU",{maximumFractionDigits:0})}`:''}</div>
     </div>
     <div class="card blue">
       <div class="card-label">Бюджет на квартал (${Q_LABELS[q]})</div>
-      <div class="card-value">${fmtN(totalB)} сом</div>
+      <div class="card-value">${fmtN(totalB)} сум</div>
     </div>
     <div class="card">
       <div class="card-label">Фактические расходы</div>
-      <div class="card-value">${fmtN(totalF)} сом</div>
+      <div class="card-value">${fmtN(totalF)} сум</div>
       <div class="card-sub">Из бюджета: ${p}%${totalExpUsd>0?` · ≈ $${totalExpUsd.toLocaleString("ru-RU",{maximumFractionDigits:0})}`:''}${expCount>0?` · ${expCount} ${expCount===1?"запись":expCount<5?"записи":"записей"}`:''}</div>
     </div>
     <div class="card ${rem<0?'red':'orange'}">
       <div class="card-label">Остаток бюджета</div>
-      <div class="card-value">${fmtN(rem)} сом</div>
+      <div class="card-value">${fmtN(rem)} сум</div>
     </div>
     <div class="card ${p>100?'red':p>80?'orange':''}">
       <div class="card-label">Освоение</div>
@@ -1345,7 +1345,7 @@ function renderCharts(data){
       {label:"Факт",  data:facts,  backgroundColor:BLOCK_COLORS.map(c=>c+"cc"),borderColor:BLOCK_COLORS,borderWidth:1},
     ]},
     options:{plugins:{legend:{position:"bottom"}},responsive:true,maintainAspectRatio:true,
-      scales:{y:{ticks:{callback:v=>fmtN(v)+"сом"}}}}
+      scales:{y:{ticks:{callback:v=>fmtN(v)+"сум"}}}}
   });
   if(pieC)pieC.destroy();
   pieC=new Chart(document.getElementById("pieChart"),{
@@ -1362,9 +1362,9 @@ function renderTable(data){
   const search= document.getElementById("search").value.toLowerCase();
   let html=`<thead><tr>
     <th>Наименование блока</th><th>Наименование направления</th>
-    <th>Бюджет (сом)</th>
+    <th>Бюджет (сум)</th>
     <th>${months[0]}</th><th>${months[1]}</th><th>${months[2]}</th>
-    <th>Остаток (сом)</th><th>% Освоение</th>
+    <th>Остаток (сум)</th><th>% Освоение</th>
   </tr></thead><tbody>`;
   let gB=0,gM1=0,gM2=0,gM3=0;
   data.forEach(blk=>{
@@ -1456,7 +1456,7 @@ async function addEntry(){
   document.getElementById("usdPreview").textContent="—";
   document.getElementById("rateHint").textContent="";
   render();
-  showToast(`Расход добавлен: ${dir} — ${amount.toLocaleString()} сом`, "success");
+  showToast(`Расход добавлен: ${dir} — ${amount.toLocaleString()} сум`, "success");
 }
 
 function autoAddDirToRef(block, dir){
@@ -1657,9 +1657,9 @@ const SV_COLS = [
   { key:"desc",      label:"📝 Описание",    sortable:true  },
   { key:"block",     label:"🏷 Блок",        sortable:true  },
   { key:"dir",       label:"📌 Направление", sortable:true  },
-  { key:"amount",    label:"💰 Сумма (сом)",  sortable:true  },
+  { key:"amount",    label:"💰 Сумма (сум)",  sortable:true  },
   { key:"amountUsd", label:"💵 Сумма (USD)", sortable:true  },
-  { key:"usdRate",   label:"📈 Курс KGS/USD",sortable:false },
+  { key:"usdRate",   label:"📈 Курс UZS/USD",sortable:false },
   { key:"del",       label:"🗑",             sortable:false },
 ];
 let svSort = { key:"date", asc:false };
@@ -1741,7 +1741,7 @@ function renderSvod(){
   document.getElementById("svCount").textContent=rows.length;
   const total=rows.reduce((s,r)=>s+(+r.amount||0),0);
   document.getElementById("svTotal").textContent=
-    rows.length ? `Итого: ${fmtN(total)} сом` : "";
+    rows.length ? `Итого: ${fmtN(total)} сум` : "";
 
   // Заголовок
   document.getElementById("svHead").innerHTML=SV_COLS.map(c=>`
@@ -1773,7 +1773,7 @@ function renderSvod(){
       ? `<span style="color:#1a5276;font-weight:bold;">$\u00a0${parseFloat(r.amountUsd).toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`
       : `<span style="color:#ccc;font-size:11px;">—</span>`;
     const rateCell= r.usdRate
-      ? `<span style="font-size:11px;color:#666;">1&nbsp;$&nbsp;=&nbsp;${Math.round(1/r.usdRate).toLocaleString("ru-RU")}&nbsp;сом<br><span style="color:#aaa;">${r.rateDate||""}</span></span>`
+      ? `<span style="font-size:11px;color:#666;">1&nbsp;$&nbsp;=&nbsp;${Math.round(1/r.usdRate).toLocaleString("ru-RU")}&nbsp;сум<br><span style="color:#aaa;">${r.rateDate||""}</span></span>`
       : `<span style="color:#ccc;font-size:11px;">—</span>`;
     const delCell = r._base
       ? `<button onclick="hideBaseRow('${r._baseKey}')" title="Скрыть эту строку"
@@ -1795,7 +1795,7 @@ function renderSvod(){
       <td>${r.desc||'<span style="color:#ccc;">—</span>'}</td>
       <td><span class="block-tag ${tClass[bi]}">${r.block}</span></td>
       <td style="color:#374151;">${r.dir||"—"}</td>
-      <td class="num"><span class="amt ${r.amount>100000?"big":""}">${fmtN(r.amount)}&nbsp;сом</span></td>
+      <td class="num"><span class="amt ${r.amount>100000?"big":""}">${fmtN(r.amount)}&nbsp;сум</span></td>
       <td class="num">${usdCell}</td>
       <td class="center">${rateCell}</td>
       <td class="center">${delCell}</td>
@@ -1803,7 +1803,7 @@ function renderSvod(){
   }).join("")
   + `<tr class="sv-total">
       <td class="center" colspan="7" style="padding:10px 12px;">Итого по выбранным записям</td>
-      <td class="num" style="padding:10px 12px;">${fmtN(total)}&nbsp;сом</td>
+      <td class="num" style="padding:10px 12px;">${fmtN(total)}&nbsp;сум</td>
       <td class="num" style="padding:10px 12px;color:#1a5276;">$&nbsp;${totalUsd.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
       <td></td><td></td>
     </tr>`;
@@ -1877,7 +1877,7 @@ function renderRef(){
           <thead>
             <tr>
               <th style="width:40%">Направление</th>
-              <th style="width:18%">Бюджет (сом)</th>
+              <th style="width:18%">Бюджет (сум)</th>
               <th style="width:12%">Апрель</th>
               <th style="width:12%">Май</th>
               <th style="width:12%">Июнь</th>
@@ -1901,7 +1901,7 @@ function renderRef(){
               <td colspan="6">
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                   <input type="text" id="ref-new-dir-${bi}" placeholder="+ Новое направление" style="min-width:180px;" class="ref-inline-input">
-                  <input type="number" id="ref-new-bud-${bi}" placeholder="Бюджет (сом)" style="width:140px;" class="ref-inline-input" min="0">
+                  <input type="number" id="ref-new-bud-${bi}" placeholder="Бюджет (сум)" style="width:140px;" class="ref-inline-input" min="0">
                   <button class="btn btn-sm" onclick="addDir(${bi})">Добавить</button>
                 </div>
               </td>
@@ -2080,7 +2080,7 @@ async function previewIncomeRate(){
   if(res?.rate){
     const usd = (amount * res.rate).toFixed(2);
     document.getElementById("iUsdPreview").textContent = usd + " $";
-    document.getElementById("iRateHint").textContent = "1 сом = " + res.rate.toFixed(6) + " USD (" + (res.actualDate||date) + ")";
+    document.getElementById("iRateHint").textContent = "1 сум = " + res.rate.toFixed(6) + " USD (" + (res.actualDate||date) + ")";
   }
 }
 
@@ -2118,7 +2118,7 @@ async function addIncome(){
   document.getElementById("iRateHint").textContent="—";
   renderIncome();
   renderCards(buildData()); // update net profit card
-  showToast(`Доход добавлен: ${category} — ${amount.toLocaleString()} сом`, "success");
+  showToast(`Доход добавлен: ${category} — ${amount.toLocaleString()} сум`, "success");
 }
 
 function delIncome(i){
@@ -2164,17 +2164,17 @@ function renderIncome(){
   if(statsEl) statsEl.innerHTML = `
     <div class="income-stat blue">
       <div class="stat-label">💰 Доходы (${periodLabel})</div>
-      <div class="stat-value">${fmtN(totalInc)} <span style="font-size:14px;font-weight:400">сом</span></div>
+      <div class="stat-value">${fmtN(totalInc)} <span style="font-size:14px;font-weight:400">сум</span></div>
       <div class="stat-sub">≈ $${totalUsd.toLocaleString("ru-RU",{maximumFractionDigits:0})} · ${filtered.length} из ${incomes.length} записей</div>
     </div>
     <div class="income-stat red">
       <div class="stat-label">📤 Расходы (${periodLabel})</div>
-      <div class="stat-value">${fmtN(totalExp)} <span style="font-size:14px;font-weight:400">сом</span></div>
+      <div class="stat-value">${fmtN(totalExp)} <span style="font-size:14px;font-weight:400">сум</span></div>
       <div class="stat-sub">За ${periodLabel}</div>
     </div>
     <div class="income-stat profit">
       <div class="stat-label">${netProfit>=0?'📈':'📉'} Чистая прибыль (${periodLabel})</div>
-      <div class="stat-value ${netProfit>=0?'profit-positive':'profit-negative'}">${netProfit>=0?'+':''}${fmtN(netProfit)} <span style="font-size:14px;font-weight:400">сом</span></div>
+      <div class="stat-value ${netProfit>=0?'profit-positive':'profit-negative'}">${netProfit>=0?'+':''}${fmtN(netProfit)} <span style="font-size:14px;font-weight:400">сум</span></div>
       <div class="stat-sub">${netProfit>=0?'🟢 Прибыльно':'🔴 Убыточно'}</div>
     </div>
   `;
@@ -2188,10 +2188,10 @@ function renderIncome(){
     banner.style.background = netProfit >= 0
       ? "linear-gradient(135deg,#1b5e20 0%,#2e7d32 50%,#43a047 100%)"
       : "linear-gradient(135deg,#b71c1c 0%,#c62828 50%,#e53935 100%)";
-    if(npVal) npVal.textContent = (netProfit>=0?"+":"") + fmtN(netProfit) + " сом";
+    if(npVal) npVal.textContent = (netProfit>=0?"+":"") + fmtN(netProfit) + " сум";
     if(npSub) npSub.textContent = netProfit>=0
-      ? `Доходы превышают расходы на ${fmtN(netProfit)} сом`
-      : `Расходы превышают доходы на ${fmtN(Math.abs(netProfit))} сом`;
+      ? `Доходы превышают расходы на ${fmtN(netProfit)} сум`
+      : `Расходы превышают доходы на ${fmtN(Math.abs(netProfit))} сум`;
     if(npIcon) npIcon.textContent = netProfit>=0 ? "📈" : "📉";
   }
 
@@ -2211,7 +2211,7 @@ function renderIncome(){
         data:{ labels:catLabels, datasets:[{ data:catData, backgroundColor:catColors, borderWidth:2, borderColor:"#fff" }] },
         options:{
           plugins:{ legend:{ position:"bottom", labels:{ font:{size:11} } },
-            tooltip:{ callbacks:{ label: ctx => ` ${ctx.label}: ${fmtN(ctx.raw)} сом` } } },
+            tooltip:{ callbacks:{ label: ctx => ` ${ctx.label}: ${fmtN(ctx.raw)} сум` } } },
           responsive:true, maintainAspectRatio:true,
           cutout:"55%"
         }
@@ -2248,7 +2248,7 @@ function renderIncome(){
       },
       options:{
         plugins:{ legend:{ position:"bottom" },
-          tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${fmtN(ctx.raw)} сом` } } },
+          tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${fmtN(ctx.raw)} сум` } } },
         responsive:true, maintainAspectRatio:true,
         scales:{ y:{ ticks:{ callback: v => fmtN(v) } } }
       }
@@ -2257,7 +2257,7 @@ function renderIncome(){
 
   // ── Count badge ────────────────────────────────────────────────────
   const countEl = document.getElementById("incomeCount");
-  if(countEl) countEl.textContent = `Итого: ${fmtN(totalInc)} сом · ${filtered.length}${filtered.length!==incomes.length?" из "+incomes.length:""} записей`;
+  if(countEl) countEl.textContent = `Итого: ${fmtN(totalInc)} сум · ${filtered.length}${filtered.length!==incomes.length?" из "+incomes.length:""} записей`;
 
   // ── Table ──────────────────────────────────────────────────────────
   const sorted = [...filtered].sort((a,b)=>b.date.localeCompare(a.date));
@@ -2288,7 +2288,7 @@ function renderIncome(){
   }).join("")
   + `<tr style="background:#f0fdf4;font-weight:bold;">
     <td colspan="4" style="padding:10px 12px;color:#166534;">Итого</td>
-    <td class="num" style="color:#2e7d32;font-weight:bold;padding:10px 12px;">+${fmtN(totalInc)} сом</td>
+    <td class="num" style="color:#2e7d32;font-weight:bold;padding:10px 12px;">+${fmtN(totalInc)} сум</td>
     <td class="num" style="color:#888;padding:10px 12px;">$${totalUsd.toLocaleString("ru-RU",{maximumFractionDigits:0})}</td>
     <td></td><td></td>
   </tr>`;
