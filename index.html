@@ -560,6 +560,33 @@ body.view-mode .edit-only { display:none !important; }
 <div id="tab-ref" class="tab-content">
   <div class="container">
 
+    <!-- Синхронизация с Google Sheets -->
+    <div class="section" style="margin-bottom:16px;">
+      <div class="section-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>☁️ Google Sheets синхронизация</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="https://docs.google.com/spreadsheets/d/1WgYwGKVXUbWvHb0zeeIzIK7uSMIEfpt5DwTUHLc27lc/edit"
+             target="_blank"
+             style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:#0f9d58;color:#fff;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;">
+            📊 Открыть Google Sheets
+          </a>
+          <button class="btn btn-sm" id="btnRefreshRef"
+            onclick="reloadRefFromSheets()"
+            style="display:inline-flex;align-items:center;gap:6px;">
+            ↻ Обновить из Sheets
+          </button>
+        </div>
+      </div>
+      <div class="section-body" style="padding:10px 16px;background:#eff6ff;border-top:1px solid #bfdbfe;">
+        <p style="margin:0;font-size:13px;color:#1e40af;line-height:1.6;">
+          💡 <b>Как добавить блок через Google Sheets:</b><br>
+          Нажми «Открыть Google Sheets» → перейди на лист <b>«Справочник»</b> → добавь строку с колонками:<br>
+          <code style="background:#dbeafe;padding:2px 6px;border-radius:3px;">Блок | Направление | Цвет | Бюджет</code><br>
+          Затем нажми <b>«↻ Обновить из Sheets»</b> — данные появятся в дашборде.
+        </p>
+      </div>
+    </div>
+
     <!-- Добавить блок -->
     <div class="section" style="margin-bottom:16px;">
       <div class="section-head">
@@ -1020,14 +1047,34 @@ async function loadFromGoogleSheets(year){
   } catch(e){
     console.warn("⚠ Не удалось загрузить Google Sheets:", e.message);
     // fallback: keep existing data
-    // Если Справочник пуст, но в localStorage есть реальные данные — авто-синхронизируем в Sheets
+    // Авто-синхронизация: если Справочник в Sheets пуст, но в localStorage есть
+    // ПОЛЬЗОВАТЕЛЬСКИЕ блоки (не дефолтные) — заливаем их в Sheets
     if(e.message === "Справочник пуст" && refBlocks && refBlocks.length > 0){
-      postToSheets({ action: "updateRef", data: JSON.stringify(refBlocks) });
-      console.log("📤 Авто-синхронизация: Справочник загружен из localStorage в Google Sheets");
-      showToast("Справочник синхронизирован в облако ✓", "info", 3000);
+      const defaultNames = new Set(["Коммунальные услуги","Транспорт","Развлечения","Операционные расходы"]);
+      const isDefault = refBlocks.every(b => defaultNames.has(b.block));
+      if(!isDefault){
+        postToSheets({ action: "updateRef", data: JSON.stringify(refBlocks) });
+        console.log("📤 Авто-синхронизация: пользовательский Справочник загружен в Google Sheets");
+        showToast("Справочник синхронизирован в облако ✓", "info", 3000);
+      }
     }
   } finally {
     document.getElementById("gsLoading").style.display = "none";
+  }
+}
+
+async function reloadRefFromSheets(){
+  const btn = document.getElementById("btnRefreshRef");
+  if(btn){ btn.disabled = true; btn.textContent = "⏳ Загружаю..."; }
+  try {
+    await loadFromGoogleSheets(currentYear);
+    syncAll();
+    renderRef();
+    showToast("Справочник обновлён из Google Sheets ✓", "success");
+  } catch(err){
+    showToast("Ошибка загрузки из Sheets", "error");
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = "↻ Обновить из Sheets"; }
   }
 }
 
